@@ -13,9 +13,9 @@
 
 - `api/` — сервер на NestJS; миграции складываются в `api/migrations/`.
 - `app/` — клиентское приложение Vue/Quasar.
-- `containers/api/Dockerfile`, `containers/app/Dockerfile` — файлы сборки образов (пока базовые заготовки).
+- `containers/api/Dockerfile`, `containers/app/Dockerfile` — файлы сборки образов.
 - `docs/` — проектная документация: исходник ER-диаграммы `db-schema.drawio` и её экспорт `db-schema.png`.
-- В корне: `.gitignore`, `.env.example`, `docker-compose.yml`, `README.md`.
+- В корне: `.gitignore`, `.env`, `.env.example`, `docker-compose.yml`, `README.md`.
 
 ## Что выполнено на первой неделе
 
@@ -29,6 +29,28 @@
 2. Создана структура репозитория и служебные файлы для дальнейшего запуска через Docker.
 3. Удалён старый серверный код на Express; вместо него добавлен каркас NestJS 10 (`package.json`, `tsconfig.json`, `nest-cli.json`, `src/main.ts`, `src/app.module.ts`).
 4. Описан проект в README.
+
+## Что сделано на второй неделе
+
+1. Добавлена SQL-миграция `node-pg-migrate` (`api/migrations/1734000000000_orgs_depts_positions.js`) для таблиц `organizations`, `departments`, `positions`.
+2. Настроено подключение к PostgreSQL через пул `pg` (провайдер `PG_POOL` в `api/src/db/db.module.ts`).
+3. Сделан свой пайп валидации `JoiPipe` (`api/src/pipes/joi.pipe.ts`).
+4. Реализованы CRUD-модули в `api/src/modules/`:
+   - `organizations` — `/api/organizations`
+   - `departments` — `/api/departments` (с проверкой организации и защитой от назначения отдела родителем самому себе)
+   - `positions` — `/api/positions`
+5. Везде используется мягкое удаление: `DELETE` ставит `deleted_at = NOW()`, а чтение фильтрует `WHERE deleted_at IS NULL`.
+6. Все модули подключены в `api/src/app.module.ts`.
+
+## Запуск (черновик)
+
+1. Скопировать `.env.example` в `.env`, при необходимости поправить порт/пароль.
+2. Поднять PostgreSQL в Docker.
+3. В папке `api`:
+   - `npm install`
+   - `npm run migrate:up`
+   - `npm run start:dev`
+4. Сервер поднимется на порту из `.env` (`API_PORT`, по умолчанию 4000), префикс `/api`.
 
 ## Git: команды и работа в редакторе
 
@@ -47,9 +69,6 @@
 
 ### VS Code
 
-- Изменённые файлы отображаются во вкладке **Source Control**.
-- Добавление файла — кнопка `+` (Stage Changes).
-- Сохранение коммита — ввод сообщения и нажатие галочки (Commit).
-- Отправка и получение изменений — `Sync Changes` или через меню `...` -> Push / Pull.
-- Переключение и создание веток — клик по названию текущей ветки в нижней панели окна.
-- История — встроенная панель Timeline либо расширение Git Graph.
+- вкладка **Source Control**: `+` — Stage, галочка — Commit, `Sync Changes` — Push/Pull
+- переключение/создание веток — клик по текущей ветке (`main`) внизу слева
+- история — панель Timeline или расширение Git Graph
